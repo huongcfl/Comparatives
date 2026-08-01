@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>🌟 Comparative Words Challenge 🌟</title>
+  <style>
+    /* ==========================================================================
+       CSS STYLES & PASTEL THEME
+       ========================================================================== */
+    :root {
+      --bg-color: #f0f7ff;
+      --card-bg: #ffffff;
+      --primary: #4a90e2;
+      --primary-hover: #357abd;
+      --accent: #ff9f43;
+      --accent-hover: #ee5253;
+      --success: #10ac84;
+      --danger: #ee5253;
+      --text-main: #2d3436;
+      --text-muted: #636e72;
+      --shadow-color: rgba(0, 0, 0, 0.1);
+      --font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', sans-serif, system-ui;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-family);
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #app-container {
+      width: 100%;
+      max-width: 900px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      box-shadow: 0 10px 30px var(--shadow-color);
+      position: relative;
+    }
+
+    /* HEADER & NAVIGATION */
+    header {
+      background: #e1f5fe;
+      padding: 15px;
+      text-align: center;
+      border-bottom: 4px solid #b3e5fc;
+      position: relative;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 1rem;
+      color: var(--text-muted);
+    }
+
+    .nav-buttons {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      display: flex;
+      gap: 10px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      font-family: var(--font-family);
+      font-weight: bold;
+      border: none;
+      border-radius: 25px;
+      padding: 12px 24px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 6px var(--shadow-color);
+      transition: transform 0.1s, background-color 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary { background-color: var(--primary); color: white; }
+    .btn-primary:hover { background-color: var(--primary-hover); }
+
+    .btn-accent { background-color: var(--accent); color: white; }
+    .btn-accent:hover { background-color: var(--accent-hover); }
+
+    .btn-sm {
+      padding: 6px 14px;
+      font-size: 0.9rem;
+      border-radius: 15px;
+    }
+
+    /* PROGRESS TRACKER */
+    .progress-bar-container {
+      display: flex;
+      justify-content: space-around;
+      background: #fff9db;
+      padding: 10px;
+      border-bottom: 2px dashed #ffe066;
+      font-weight: bold;
+    }
+
+    .progress-step {
+      opacity: 0.5;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .progress-step.active {
+      opacity: 1;
+      color: var(--primary);
+    }
+
+    .progress-step.completed {
+      opacity: 1;
+      color: var(--success);
+    }
+
+    /* VIEW MANAGEMENT */
+    .view {
+      display: none;
+      padding: 20px;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* HOME SCREEN */
+    .home-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 100%;
+      max-width: 300px;
+      margin-top: 30px;
+    }
+
+    /* INSTRUCTIONS MODAL/VIEW */
+    .instructions-card {
+      background: #f8f9fa;
+      border-radius: 15px;
+      padding: 20px;
+      border: 2px solid #e9ecef;
+      max-width: 500px;
+      text-align: left;
+    }
+
+    .instructions-card h3 {
+      color: var(--primary);
+      margin-top: 0;
+    }
+
+    /* HUD / STATS DISPLAY */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 15px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      background: #f1f2f6;
+      padding: 10px 20px;
+      border-radius: 10px;
+    }
+
+    /* FEEDBACK TOAST */
+    .feedback-toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 24px;
+      border-radius: 20px;
+      color: white;
+      font-weight: bold;
+      font-size: 1.2rem;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .feedback-toast.show { opacity: 1; }
+    .feedback-toast.correct { background: var(--success); }
+    .feedback-toast.incorrect { background: var(--danger); }
+
+    /* ==========================================================================
+       ACTIVITY 1: SPEED MATCH
+       ========================================================================== */
+    .matching-container {
+      display: flex;
+      width: 100%;
+      gap: 20px;
+      justify-content: space-between;
+    }
+
+    .match-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-card {
+      background: var(--card-bg);
+      border: 3px solid #ced6e0;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 1.1rem;
+      cursor: grab;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .match-card.selected {
+      border-color: var(--primary);
+      background-color: #e3f2fd;
+    }
+
+    .match-card.matched {
+      background-color: #c8e6c9 !important;
+      border-color: var(--success) !important;
+      color: #2e7d32;
+      cursor: default;
+      opacity: 0.8;
+    }
+
+    /* ==========================================================================
+       ACTIVITY 2: MEMORY MATCH
+       ========================================================================== */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 700px;
+    }
+
+    .memory-card {
+      aspect-ratio: 1;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .memory-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.4s;
+      transform-style: preserve-3d;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px var(--shadow-color);
+    }
+
+    .memory-card.flipped .memory-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .memory-card-front, .memory-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-weight: bold;
+      padding: 5px;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .memory-card-front {
+      background: linear-gradient(135deg, #74b9ff, #0984e3);
+      color: white;
+      font-size: 1.5rem;
+    }
+
+    .memory-card-back {
+      background: white;
+      border: 3px solid var(--primary);
+      color: var(--text-main);
+      transform: rotateY(180deg);
+    }
+
+    .memory-card.matched .memory-card-back {
+      border-color: var(--success);
+      background-color: #e8f5e9;
+    }
+
+    /* ==========================================================================
+       ACTIVITY 3: FILL IN THE BLANK
+       ========================================================================== */
+    .quiz-container {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .sentence-card {
+      background: #f8f9fa;
+      border: 3px solid #e9ecef;
+      border-radius: 15px;
+      padding: 30px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      text-align: center;
+      width: 100%;
+    }
+
+    .blank-space {
+      display: inline-block;
+      min-width: 100px;
+      border-bottom: 3px solid var(--primary);
+      color: var(--primary);
+      padding: 0 10px;
+    }
+
+    .options-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .option-btn {
+      background: white;
+      border: 3px solid #ced6e0;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary);
+      background-color: #f1f2f6;
+    }
+
+    /* ==========================================================================
+       MODALS & SUMMARY CARDS
+       ========================================================================== */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    .modal.active { display: flex; }
+
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      text-align: center;
+      max-width: 450px;
+      width: 90%;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .stars {
+      font-size: 2.5rem;
+      margin: 15px 0;
+    }
+
+    /* ANIMATIONS */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-10px); }
+      40%, 80% { transform: translateX(10px); }
+    }
+
+    .shake { animation: shake 0.4s ease-in-out; }
+
+    /* RESPONSIVE LAYOUT (MOBILE & TABLET) */
+    @media (max-width: 768px) {
+      .memory-grid { grid-template-columns: repeat(4, 1fr); }
+      .sentence-card { font-size: 1.1rem; padding: 20px; }
+      .match-card { font-size: 0.95rem; padding: 10px 5px; }
+      .hud { font-size: 0.9rem; }
+      h1 { font-size: 1.4rem; }
+    }
+
+    @media (max-width: 480px) {
+      .memory-grid { grid-template-columns: repeat(3, 1fr); }
+      .matching-container { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app-container">
+    <!-- TOP HEADER -->
+    <header>
+      <h1>🌟 Comparative Words Challenge 🌟</h1>
+      <p class="subtitle">Let's practice comparative adjectives and adverbs!</p>
+      <div class="nav-buttons">
+        <button class="btn btn-accent btn-sm" onclick="app.resetGame()">🔄 Restart</button>
+      </div>
+    </header>
+
+    <!-- PROGRESS TRACKER -->
+    <div class="progress-bar-container">
+      <div id="step-1" class="progress-step active">Activity 1 ⚡</div>
+      <div id="step-2" class="progress-step">Activity 2 🧠</div>
+      <div id="step-3" class="progress-step">Activity 3 📝</div>
+    </div>
+
+    <!-- FEEDBACK TOAST -->
+    <div id="feedback-toast" class="feedback-toast"></div>
+
+    <!-- 0. HOME SCREEN -->
+    <div id="view-home" class="view active">
+      <div style="font-size: 4rem; margin-bottom: 10px;">📚✨</div>
+      <div class="home-menu">
+        <button class="btn btn-primary" onclick="app.startActivity(1)">▶ Start Game</button>
+        <button class="btn btn-accent" onclick="app.showInstructions()">📖 How to Play</button>
+      </div>
+    </div>
+
+    <!-- INSTRUCTIONS MODAL -->
+    <div id="instructions-modal" class="modal">
+      <div class="modal-content">
+        <div class="instructions-card">
+          <h3>📖 How to Play</h3>
+          <p><strong>Activity 1:</strong> Match adjectives and adverbs with their comparative forms by clicking or dragging.</p>
+          <p><strong>Activity 2:</strong> Find matching pairs by remembering cards!</p>
+          <p><strong>Activity 3:</strong> Complete sentences with the correct comparative words.</p>
+          <p>Complete all activities to become a <strong>Comparative Master</strong>!</p>
+        </div>
+        <button class="btn btn-primary" style="margin-top: 15px;" onclick="app.hideInstructions()">Got It!</button>
+      </div>
+    </div>
+
+    <!-- 1. ACTIVITY 1: SPEED MATCH -->
+    <div id="view-act1" class="view">
+      <h2>⚡ Speed Match</h2>
+      <p>Match each word to its correct comparative form.</p>
+      
+      <div class="hud">
+        <span>Correct: <span id="act1-score">0</span> / 9</span>
+        <span>Time: <span id="act1-timer">60</span>s</span>
+      </div>
+
+      <div class="matching-container">
+        <div class="match-column" id="act1-left"></div>
+        <div class="match-column" id="act1-right"></div>
+      </div>
+    </div>
+
+    <!-- 2. ACTIVITY 2: MEMORY MATCH -->
+    <div id="view-act2" class="view">
+      <h2>🧠 Memory Match</h2>
+      <p>Tap two cards to find matching pairs.</p>
+
+      <div class="hud">
+        <span>Pairs: <span id="act2-pairs">0</span> / 9</span>
+        <span>Moves: <span id="act2-moves">0</span></span>
+        <span>Time: <span id="act2-timer">0</span>s</span>
+      </div>
+
+      <div class="memory-grid" id="act2-grid"></div>
+    </div>
+
+    <!-- 3. ACTIVITY 3: FILL IN THE BLANK -->
+    <div id="view-act3" class="view">
+      <h2>📝 Fill in the Blank</h2>
+      <p>Choose the correct comparative word to complete each sentence.</p>
+
+      <div class="hud">
+        <span>Question: <span id="act3-progress">1</span> / 9</span>
+        <span>Score: <span id="act3-score">0</span></span>
+      </div>
+
+      <div class="quiz-container">
+        <div class="sentence-card" id="act3-sentence"></div>
+        <div class="options-container" id="act3-options"></div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY COMPLETION MODAL -->
+    <div id="completion-modal" class="modal">
+      <div class="modal-content">
+        <h2 id="modal-title">🎉 Great Job!</h2>
+        <p id="modal-msg">You completed the activity!</p>
+        <div class="stars" id="modal-stars">⭐⭐⭐</div>
+        <div id="modal-stats" style="margin-bottom: 15px; font-weight: bold; color: var(--text-muted);"></div>
+        <button class="btn btn-primary" id="modal-next-btn" onclick="app.nextActivity()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- FINAL CELEBRATION MODAL -->
+    <div id="celebration-modal" class="modal">
+      <div class="modal-content">
+        <div style="font-size: 3rem;">🏆</div>
+        <h2>Congratulations!</h2>
+        <p>You are a <strong>Comparative Champion!</strong></p>
+        
+        <div style="text-align: left; background: #f8f9fa; padding: 15px; border-radius: 10px; margin: 15px 0;">
+          <p id="summary-act1">Activity 1: 0%</p>
+          <p id="summary-act2">Activity 2: 0s</p>
+          <p id="summary-act3">Activity 3: 0/9</p>
+        </div>
+
+        <button class="btn btn-accent" onclick="app.resetGame()">🎮 Play Again</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==========================================================================
+       JAVASCRIPT GAME LOGIC & AUDIO SYNTHESIS
+       ========================================================================== -->
+  <script>
+    /* --------------------------------------------------------------------------
+       1. DATA CONFIGURATION (Easily editable by teachers)
+       -------------------------------------------------------------------------- */
+    const WORD_PAIRS = [
+      { base: "easy", comp: "easier" },
+      { base: "boring", comp: "more boring" },
+      { base: "exciting", comp: "more exciting" },
+      { base: "difficult", comp: "more difficult" },
+      { base: "famous", comp: "more famous" },
+      { base: "careful", comp: "more careful" },
+      { base: "interesting", comp: "more interesting" },
+      { base: "quickly", comp: "more quickly" },
+      { base: "slowly", comp: "more slowly" }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      { sentence: "📚 Math is _____ than English.", options: ["easier", "easy", "easiest"], answer: "easier" },
+      { sentence: "⚽ Football is _____ than chess.", options: ["more exciting", "exciting", "most exciting"], answer: "more exciting" },
+      { sentence: "🐇 The rabbit runs _____ than the turtle.", options: ["more quickly", "quickly", "quickest"], answer: "more quickly" },
+      { sentence: "🐢 The turtle walks _____ than the rabbit.", options: ["more slowly", "slowly", "slow"], answer: "more slowly" },
+      { sentence: "📖 This comic is _____ than that book.", options: ["more interesting", "interesting", "interestinger"], answer: "more interesting" },
+      { sentence: "🎭 Huynh Lap is _____ than my teacher.", options: ["more famous", "famous", "famousest"], answer: "more famous" },
+      { sentence: "📝 This test is _____ than the last test.", options: ["more difficult", "difficult", "difficulter"], answer: "more difficult" },
+      { sentence: "👩 My mother is _____ than me.", options: ["more careful", "careful", "carefuler"], answer: "more careful" },
+      { sentence: "♟️ Chess is _____ than football.", options: ["more boring", "boring", "boringer"], answer: "more boring" }
+    ];
+
+    /* --------------------------------------------------------------------------
+       2. WEB AUDIO API SYNTHESIZER (No external audio files needed)
+       -------------------------------------------------------------------------- */
+    class SoundEffects {
+      constructor() {
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      }
+      playCorrect() {
+        this.init();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, this.ctx.currentTime); // C5
+        osc.frequency.setValueAtTime(659.25, this.ctx.currentTime + 0.1); // E5
+        osc.frequency.setValueAtTime(783.99, this.ctx.currentTime + 0.2); // G5
+        
+        gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.4);
+        
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.4);
+      }
+      playWrong() {
+        this.init();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(200, this.ctx.currentTime);
+        osc.frequency.setValueAtTime(140, this.ctx.currentTime + 0.15);
+        
+        gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
+        
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.3);
+      }
+      playVictory() {
+        this.init();
+        const notes = [261.63, 329.63, 392.00, 523.25];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + idx * 0.12);
+          gain.gain.setValueAtTime(0.2, this.ctx.currentTime + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + idx * 0.12 + 0.3);
+          
+          osc.start(this.ctx.currentTime + idx * 0.12);
+          osc.stop(this.ctx.currentTime + idx * 0.12 + 0.3);
+        });
+      }
+    }
+    const sfx = new SoundEffects();
+
+    /* --------------------------------------------------------------------------
+       3. GAME ENGINE & LOGIC
+       -------------------------------------------------------------------------- */
+    class GameEngine {
+      constructor() {
+        this.currentActivity = 0;
+        this.stats = {
+          act1: { score: 0, time: 0, attempts: 0 },
+          act2: { pairs: 0, moves: 0, time: 0 },
+          act3: { score: 0, time: 0 }
+        };
+        this.timer = null;
+      }
+
+      // Utility: Array Shuffle
+      shuffle(array) {
+        return array.sort(() => Math.random() - 0.5);
+      }
+
+      // Toast feedback helper
+      showToast(message, isCorrect) {
+        const toast = document.getElementById('feedback-toast');
+        toast.textContent = message;
+        toast.className = `feedback-toast show ${isCorrect ? 'correct' : 'incorrect'}`;
+        setTimeout(() => toast.className = 'feedback-toast', 1200);
+      }
+
+      // Views and Navigation
+      switchView(viewId) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(viewId).classList.add('active');
+      }
+
+      updateProgressUI() {
+        for (let i = 1; i <= 3; i++) {
+          const step = document.getElementById(`step-${i}`);
+          step.classList.remove('active', 'completed');
+          if (i < this.currentActivity) {
+            step.classList.add('completed');
+            step.innerHTML = `Activity ${i} ✔`;
+          } else if (i === this.currentActivity) {
+            step.classList.add('active');
+          } else {
+            step.innerHTML = `Activity ${i} 🔒`;
+          }
+        }
+      }
+
+      showInstructions() { document.getElementById('instructions-modal').classList.add('active'); }
+      hideInstructions() { document.getElementById('instructions-modal').classList.remove('active'); }
+
+      startActivity(actNumber) {
+        this.currentActivity = actNumber;
+        this.updateProgressUI();
+        clearInterval(this.timer);
+
+        if (actNumber === 1) this.initActivity1();
+        else if (actNumber === 2) this.initActivity2();
+        else if (actNumber === 3) this.initActivity3();
+      }
+
+      nextActivity() {
+        document.getElementById('completion-modal').classList.remove('active');
+        if (this.currentActivity < 3) {
+          this.startActivity(this.currentActivity + 1);
+        } else {
+          this.showCelebration();
+        }
+      }
+
+      resetGame() {
+        clearInterval(this.timer);
+        this.currentActivity = 0;
+        this.stats = {
+          act1: { score: 0, time: 0, attempts: 0 },
+          act2: { pairs: 0, moves: 0, time: 0 },
+          act3: { score: 0, time: 0 }
+        };
+        document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+        this.updateProgressUI();
+        this.switchView('view-home');
+      }
+
+      /* ------------------------------------------------------------------------
+         ACTIVITY 1 LOGIC: SPEED MATCH
+         ------------------------------------------------------------------------ */
+      initActivity1() {
+        this.switchView('view-act1');
+        const leftCol = document.getElementById('act1-left');
+        const rightCol = document.getElementById('act1-right');
+        leftCol.innerHTML = '';
+        rightCol.innerHTML = '';
+
+        this.act1Matched = 0;
+        this.act1Time = 60;
+        this.act1SelectedLeft = null;
+        this.stats.act1.attempts = 0;
+
+        document.getElementById('act1-score').textContent = '0';
+        document.getElementById('act1-timer').textContent = '60';
+
+        const leftWords = WORD_PAIRS.map(p => p.base);
+        const rightWords = this.shuffle(WORD_PAIRS.map(p => p.comp));
+
+        leftWords.forEach(word => {
+          const card = document.createElement('div');
+          card.className = 'match-card';
+          card.textContent = word;
+          card.dataset.word = word;
+          card.onclick = () => this.handleAct1ClickLeft(card);
+          leftCol.appendChild(card);
+        });
+
+        rightWords.forEach(word => {
+          const card = document.createElement('div');
+          card.className = 'match-card';
+          card.textContent = word;
+          card.dataset.word = word;
+          card.onclick = () => this.handleAct1ClickRight(card);
+          rightCol.appendChild(card);
+        });
+
+        // Timer
+        this.timer = setInterval(() => {
+          this.act1Time--;
+          document.getElementById('act1-timer').textContent = this.act1Time;
+          if (this.act1Time <= 0) {
+            clearInterval(this.timer);
+            this.finishActivity1();
+          }
+        }, 1000);
+      }
+
+      handleAct1ClickLeft(card) {
+        if (card.classList.contains('matched')) return;
+        document.querySelectorAll('#act1-left .match-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        this.act1SelectedLeft = card;
+      }
+
+      handleAct1ClickRight(card) {
+        if (card.classList.contains('matched') || !this.act1SelectedLeft) return;
+
+        this.stats.act1.attempts++;
+        const leftWord = this.act1SelectedLeft.dataset.word;
+        const rightWord = card.dataset.word;
+        const expectedComp = WORD_PAIRS.find(p => p.base === leftWord).comp;
+
+        if (rightWord === expectedComp) {
+          // Correct match
+          sfx.playCorrect();
+          const praises = ["Great!", "Excellent!", "Fantastic!"];
+          this.showToast(praises[Math.floor(Math.random() * praises.length)], true);
+
+          this.act1SelectedLeft.classList.remove('selected');
+          this.act1SelectedLeft.classList.add('matched');
+          card.classList.add('matched');
+
+          this.act1SelectedLeft = null;
+          this.act1Matched++;
+          document.getElementById('act1-score').textContent = this.act1Matched;
+
+          if (this.act1Matched === WORD_PAIRS.length) {
+            clearInterval(this.timer);
+            setTimeout(() => this.finishActivity1(), 500);
+          }
+        } else {
+          // Incorrect match
+          sfx.playWrong();
+          this.showToast("Try again!", false);
+          card.classList.add('shake');
+          this.act1SelectedLeft.classList.add('shake');
+
+          setTimeout(() => {
+            card.classList.remove('shake');
+            if (this.act1SelectedLeft) this.act1SelectedLeft.classList.remove('shake');
+          }, 400);
+        }
+      }
+
+      finishActivity1() {
+        const timeTaken = 60 - this.act1Time;
+        const accuracy = Math.round((this.act1Matched / Math.max(this.stats.act1.attempts, 1)) * 100);
+        this.stats.act1.score = accuracy;
+        this.stats.act1.time = timeTaken;
+
+        let stars = "⭐";
+        if (accuracy === 100) stars = "⭐⭐⭐";
+        else if (accuracy >= 80) stars = "⭐⭐";
+
+        document.getElementById('modal-title').textContent = "🎉 Fantastic!";
+        document.getElementById('modal-msg').textContent = "You matched all the words!";
+        document.getElementById('modal-stars').textContent = stars;
+        document.getElementById('modal-stats').innerHTML = `Accuracy: ${accuracy}%<br>Time: ${timeTaken}s`;
+
+        sfx.playVictory();
+        document.getElementById('completion-modal').classList.add('active');
+      }
+
+      /* ------------------------------------------------------------------------
+         ACTIVITY 2 LOGIC: MEMORY MATCH
+         ------------------------------------------------------------------------ */
+      initActivity2() {
+        this.switchView('view-act2');
+        const grid = document.getElementById('act2-grid');
+        grid.innerHTML = '';
+
+        this.act2Pairs = 0;
+        this.act2Moves = 0;
+        this.act2Time = 0;
+        this.act2Flipped = [];
+        this.act2Lock = false;
+
+        document.getElementById('act2-pairs').textContent = '0';
+        document.getElementById('act2-moves').textContent = '0';
+        document.getElementById('act2-timer').textContent = '0';
+
+        // Prepare 18 cards
+        let cardsData = [];
+        WORD_PAIRS.forEach((pair, index) => {
+          cardsData.push({ text: pair.base, pairId: index });
+          cardsData.push({ text: pair.comp, pairId: index });
+        });
+        cardsData = this.shuffle(cardsData);
+
+        cardsData.forEach(data => {
+          const card = document.createElement('div');
+          card.className = 'memory-card';
+          card.dataset.pairId = data.pairId;
+          card.innerHTML = `
+            <div class="memory-card-inner">
+              <div class="memory-card-front">❓</div>
+              <div class="memory-card-back">${data.text}</div>
+            </div>
+          `;
+          card.onclick = () => this.handleAct2CardClick(card);
+          grid.appendChild(card);
+        });
+
+        // Timer
+        this.timer = setInterval(() => {
+          this.act2Time++;
+          document.getElementById('act2-timer').textContent = this.act2Time;
+        }, 1000);
+      }
+
+      handleAct2CardClick(card) {
+        if (this.act2Lock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+        card.classList.add('flipped');
+        this.act2Flipped.push(card);
+
+        if (this.act2Flipped.length === 2) {
+          this.act2Moves++;
+          document.getElementById('act2-moves').textContent = this.act2Moves;
+          const [card1, card2] = this.act2Flipped;
+
+          if (card1.dataset.pairId === card2.dataset.pairId) {
+            // Match found
+            sfx.playCorrect();
+            card1.classList.add('matched');
+            card2.classList.add('matched');
+            this.act2Flipped = [];
+            this.act2Pairs++;
+            document.getElementById('act2-pairs').textContent = this.act2Pairs;
+
+            if (this.act2Pairs === WORD_PAIRS.length) {
+              clearInterval(this.timer);
+              setTimeout(() => this.finishActivity2(), 500);
+            }
+          } else {
+            // Not a match
+            this.act2Lock = true;
+            sfx.playWrong();
+            card1.classList.add('shake');
+            card2.classList.add('shake');
+
+            setTimeout(() => {
+              card1.classList.remove('flipped', 'shake');
+              card2.classList.remove('flipped', 'shake');
+              this.act2Flipped = [];
+              this.act2Lock = false;
+            }, 1000);
+          }
+        }
+      }
+
+      finishActivity2() {
+        this.stats.act2.moves = this.act2Moves;
+        this.stats.act2.time = this.act2Time;
+
+        let stars = "⭐⭐⭐";
+        if (this.act2Moves > 18) stars = "⭐";
+        else if (this.act2Moves > 13) stars = "⭐⭐";
+
+        document.getElementById('modal-title').textContent = "🏆 Excellent!";
+        document.getElementById('modal-msg').textContent = "You found all pairs!";
+        document.getElementById('modal-stars').textContent = stars;
+        document.getElementById('modal-stats').innerHTML = `Moves: ${this.act2Moves}<br>Time: ${this.act2Time}s`;
+
+        sfx.playVictory();
+        document.getElementById('completion-modal').classList.add('active');
+      }
+
+      /* ------------------------------------------------------------------------
+         ACTIVITY 3 LOGIC: FILL IN THE BLANK
+         ------------------------------------------------------------------------ */
+      initActivity3() {
+        this.switchView('view-act3');
+        this.act3Index = 0;
+        this.act3Score = 0;
+        this.act3Time = 0;
+        this.act3Questions = this.shuffle([...QUIZ_QUESTIONS]);
+
+        document.getElementById('act3-score').textContent = '0';
+
+        this.renderAct3Question();
+
+        this.timer = setInterval(() => {
+          this.act3Time++;
+        }, 1000);
+      }
+
+      renderAct3Question() {
+        const qData = this.act3Questions[this.act3Index];
+        document.getElementById('act3-progress').textContent = this.act3Index + 1;
+
+        // Render Sentence with Blank
+        const sentenceHtml = qData.sentence.replace('_____', '<span class="blank-space">?</span>');
+        document.getElementById('act3-sentence').innerHTML = sentenceHtml;
+
+        // Render Options
+        const optionsContainer = document.getElementById('act3-options');
+        optionsContainer.innerHTML = '';
+
+        const shuffledOptions = this.shuffle([...qData.options]);
+        shuffledOptions.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.textContent = opt;
+          btn.onclick = () => this.handleAct3Answer(btn, opt, qData.answer);
+          optionsContainer.appendChild(btn);
+        });
+      }
+
+      handleAct3Answer(btn, selected, correct) {
+        if (selected === correct) {
+          sfx.playCorrect();
+          btn.style.borderColor = 'var(--success)';
+          btn.style.backgroundColor = '#c8e6c9';
+
+          const praises = ["Great!", "Well done!", "Excellent!"];
+          this.showToast(praises[Math.floor(Math.random() * praises.length)], true);
+
+          this.act3Score++;
+          document.getElementById('act3-score').textContent = this.act3Score;
+
+          setTimeout(() => {
+            this.act3Index++;
+            if (this.act3Index < this.act3Questions.length) {
+              this.renderAct3Question();
+            } else {
+              clearInterval(this.timer);
+              this.finishActivity3();
+            }
+          }, 1000);
+        } else {
+          sfx.playWrong();
+          btn.classList.add('shake');
+          btn.style.borderColor = 'var(--danger)';
+          btn.style.backgroundColor = '#ffcdd2';
+          this.showToast("Try again!", false);
+
+          setTimeout(() => btn.classList.remove('shake'), 400);
+        }
+      }
+
+      finishActivity3() {
+        this.stats.act3.score = this.act3Score;
+        this.stats.act3.time = this.act3Time;
+
+        let stars = "⭐⭐⭐";
+
+        document.getElementById('modal-title').textContent = "🎉 Congratulations!";
+        document.getElementById('modal-msg').textContent = "You are a Comparative Master!";
+        document.getElementById('modal-stars').textContent = stars;
+        document.getElementById('modal-stats').innerHTML = `Score: ${this.act3Score} / 9<br>Time: ${this.act3Time}s`;
+
+        sfx.playVictory();
+        document.getElementById('completion-modal').classList.add('active');
+      }
+
+      /* ------------------------------------------------------------------------
+         FINAL CELEBRATION
+         ------------------------------------------------------------------------ */
+      showCelebration() {
+        document.getElementById('summary-act1').textContent = `Activity 1 (Speed Match): ${this.stats.act1.score}% accuracy in ${this.stats.act1.time}s`;
+        document.getElementById('summary-act2').textContent = `Activity 2 (Memory Match): ${this.stats.act2.moves} moves in ${this.stats.act2.time}s`;
+        document.getElementById('summary-act3').textContent = `Activity 3 (Fill in the Blank): ${this.stats.act3.score}/9 completed in ${this.stats.act3.time}s`;
+
+        sfx.playVictory();
+        document.getElementById('celebration-modal').classList.add('active');
+      }
+    }
+
+    // Initialize application globally
+    const app = new GameEngine();
+  </script>
+</body>
+</html>
